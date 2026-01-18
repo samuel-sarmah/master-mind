@@ -7,16 +7,24 @@ class MasterMind
   end
 
   def player_role
-    puts "Would you like to be a code maker or code breaker? maker/breaker"
-    answer = gets.chomp.downcase
-    if answer == "maker"
-      make_code
-    elsif answer == "breaker"
-      random_code
-    else
-      puts "Invalid choice. Please enter 'maker' or 'breaker'."
-      player_role
+    loop do
+      puts "Would you like to be a code maker or code breaker? maker/breaker"
+      answer = gets.chomp.downcase.strip
+
+      case answer
+      when "maker"
+        make_code
+        break
+      when "breaker"
+        random_code
+        break
+      else
+        puts "Invalid choice. Please enter 'maker' or 'breaker'."
+      end
     end
+  rescue StandardError => e
+    puts "Error reading input: #{e.message}. Please try again."
+    retry
   end
 
   def random_code
@@ -109,17 +117,38 @@ class MasterMind
 
   def get_human_feedback(_guess)
     puts "Enter feedback for this guess:"
-    puts "Black pegs (correct position):"
-    black = gets.chomp.to_i
-    puts "White pegs (correct color, wrong position):"
-    white = gets.chomp.to_i
 
-    if black + white > @code_length || black < 0 || white < 0
-      puts "Invalid feedback. Ending game."
-      return nil
+    while true
+      puts "Black pegs (correct position, 0-#{@code_length}):"
+      black_input = gets.chomp
+
+      if black_input.match?(/^\d+$/)
+        black = black_input.to_i
+        break if black.between?(0, @code_length)
+      end
+
+      puts "Invalid input. Please enter a number between 0 and #{@code_length}."
+    end
+
+    while true
+      puts "White pegs (correct color, wrong position, 0-#{@code_length - black}):"
+      white_input = gets.chomp
+
+      if white_input.match?(/^\d+$/)
+        white = white_input.to_i
+        break if white.between?(0, @code_length - black)
+
+        puts "Total pegs cannot exceed #{@code_length}. Try again."
+
+      else
+        puts "Invalid input. Please enter a number between 0 and #{@code_length - black}."
+      end
     end
 
     { correct_position: black, correct_color: white }
+  rescue StandardError => e
+    puts "Error reading feedback: #{e.message}. Ending game."
+    nil
   end
 
   def filter_possible_codes(possible_codes, guess, feedback)
