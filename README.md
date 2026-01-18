@@ -75,13 +75,13 @@ Enter your next guess:
 
 ## Features Implemented
 
-- ✅ Random code generation for breaker mode
-- ✅ Input validation for guesses and codes
-- ✅ Black and white peg feedback system
-- ✅ Win/lose condition checking
-- ✅ Computer AI for code maker mode
-- ✅ Complete game loop with attempt tracking
-- ✅ Error handling and user input validation
+- Random code generation for breaker mode
+- Input validation for guesses and codes
+- Black and white peg feedback system
+- Win/lose condition checking
+- Computer AI for code maker mode
+- Complete game loop with attempt tracking
+- Error handling and user input validation
 
 ## Requirements
 
