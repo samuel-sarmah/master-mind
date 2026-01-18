@@ -75,8 +75,81 @@ class MasterMind
   end
 
   def computer_guess
-    # Simple computer guessing strategy - to be implemented
-    puts "Computer guessing mode not yet implemented."
+    possible_codes = generate_all_possible_codes
+
+    while @attempts < @max_attempts && !possible_codes.empty?
+      # Use minimax strategy to choose next guess
+      next_guess = select_best_guess(possible_codes)
+      puts "Computer guesses: #{next_guess.join}"
+
+      feedback = get_human_feedback(next_guess)
+      break if feedback.nil? # Human indicated game should end
+
+      possible_codes = filter_possible_codes(possible_codes, next_guess, feedback)
+      @attempts += 1
+
+      if feedback[:correct_position] == @code_length
+        puts "Computer cracked the code in #{@attempts} attempts!"
+        return
+      end
+    end
+
+    puts "Computer couldn't crack the code in #{@max_attempts} attempts."
+  end
+
+  def generate_all_possible_codes
+    @colors.repeated_permutation(@code_length).to_a
+  end
+
+  def select_best_guess(possible_codes)
+    # For simplicity, just return the first possible code
+    # Could implement more sophisticated minimax here
+    possible_codes.first
+  end
+
+  def get_human_feedback(_guess)
+    puts "Enter feedback for this guess:"
+    puts "Black pegs (correct position):"
+    black = gets.chomp.to_i
+    puts "White pegs (correct color, wrong position):"
+    white = gets.chomp.to_i
+
+    if black + white > @code_length || black < 0 || white < 0
+      puts "Invalid feedback. Ending game."
+      return nil
+    end
+
+    { correct_position: black, correct_color: white }
+  end
+
+  def filter_possible_codes(possible_codes, guess, feedback)
+    possible_codes.select do |code|
+      check_code_guess(code, guess) == feedback
+    end
+  end
+
+  def check_code_guess(secret, guess)
+    correct_position = 0
+    correct_color = 0
+    secret_copy = secret.dup
+    guess_copy = guess.dup
+
+    guess.each_with_index do |digit, index|
+      next unless digit == secret_copy[index]
+
+      correct_position += 1
+      secret_copy[index] = nil
+      guess_copy[index] = nil
+    end
+
+    guess_copy.compact.each do |digit|
+      if index = secret_copy.index(digit)
+        correct_color += 1
+        secret_copy[index] = nil
+      end
+    end
+
+    { correct_position: correct_position, correct_color: correct_color }
   end
 
   def check_guess(guess)
